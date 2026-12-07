@@ -101,3 +101,14 @@ a.chip{text-decoration:none;display:inline-block}
 .cache-info{margin:10px 0 0;font-size:14px;line-height:1.5}
 #page-settings .panel{margin-top:10px}
 #page-settings .block-title{margin:0 0 6px}
+
+/* Аккаунт (js/mm-account.js) в стиле сайта */
+#account.mma-card{gap:8px;color:var(--text)}
+#account .mma-head{font-size:15px}
+#account .mma-hint,#account .mma-status,#account .mma-msg.is-ok{color:var(--muted);font-size:13px;line-height:1.4;opacity:1}
+#account input{background:var(--card2);color:var(--text);border:1px solid #3a3a48;border-radius:10px;padding:11px 12px;font-size:15px}
+#account input::placeholder{color:var(--muted)}
+#account button{background:var(--card2);color:var(--text);border:0;border-radius:10px;padding:10px 12px;font-size:14px;font-weight:500}
+#account button.mma-main{background:var(--accent);color:var(--accent-t);font-weight:700}
+#account .mma-links a{color:var(--accent)}
+#account .mma-msg,#account .mma-st-error{color:var(--danger)}
