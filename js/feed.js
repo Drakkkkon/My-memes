@@ -6,7 +6,7 @@ const Settings = (() => {
   let s;
   try { s = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { s = {}; }
   s.sources = Object.assign({}, defSources, s.sources || {});
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} if (window.MMAccount) MMAccount.changed(); }
   return {
     enabled: id => !!s.sources[id],
     enabledList: () => Object.keys(s.sources).filter(k => s.sources[k]),

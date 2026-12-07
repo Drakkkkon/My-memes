@@ -27,8 +27,8 @@ const DB = (() => {
     });
   }
   return {
-    put: (item) => tx('readwrite', st => st.put(item)),
-    del: (id) => tx('readwrite', st => st.delete(id)),
+    put: (item) => tx('readwrite', st => st.put(item)).then(r => { if (window.MMAccount) MMAccount.changed(); return r; }),
+    del: (id) => tx('readwrite', st => st.delete(id)).then(r => { if (window.MMAccount) MMAccount.changed(); return r; }),
     get: (id) => tx('readonly', st => st.get(id)),
     all: async () => {
       const list = await tx('readonly', st => st.getAll());
@@ -61,6 +61,7 @@ const Favs = {
     if (l.some(x => x.id === t.id)) l = l.filter(x => x.id !== t.id);
     else l.unshift({ id: t.id, name: t.name, url: t.url, thumb: t.thumb || '', src: t.src || '', link: t.link || '' });
     try { localStorage.setItem(this.KEY, JSON.stringify(l)); } catch (e) {}
+    if (window.MMAccount) MMAccount.changed();
     return l.some(x => x.id === t.id);
   }
 };

@@ -1,5 +1,5 @@
 // Мое_мемы — главная логика
-const VERSION = '0.3.0 альфа';
+const VERSION = '0.4.0 альфа';
 const App = (() => {
   const $ = id => document.getElementById(id);
   let catalog = { new: [], classic: [] };
@@ -388,8 +388,16 @@ const App = (() => {
     viewing = it;
     const img = $('viewer-img');
     if (img._url) URL.revokeObjectURL(img._url);
+    if (!it.blob && it.thumb) it.blob = dataBlob(it.thumb);  // пришёл из аккаунта: только уменьшенная копия
     img._url = URL.createObjectURL(it.blob); img.src = img._url;
     $('viewer').classList.remove('hidden');
+  }
+  function dataBlob(url) {
+    const m = /^data:([^;,]+)?(;base64)?,(.*)$/.exec(url || '');
+    if (!m) return new Blob([]);
+    const bin = m[2] ? atob(m[3]) : decodeURIComponent(m[3]), u = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    return new Blob([u], { type: m[1] || 'image/jpeg' });
   }
   function closeViewer() { $('viewer').classList.add('hidden'); viewing = null; }
   $('v-close').onclick = closeViewer;
@@ -402,7 +410,7 @@ const App = (() => {
   $('v-edit').onclick = () => {
     if (!viewing) return;
     const it = viewing; closeViewer();
-    if (!it.src) { toast('У этого мема нет исходной картинки'); return; }
+    if (!it.src || (it.src.type === 'blob' && !it.src.blob)) { toast(it.src ? 'Своя картинка этого мема осталась на другом устройстве' : 'У этого мема нет исходной картинки'); return; }
     go('editor');
     Editor.openSource(Object.assign({}, it.src), it.project);
   };
@@ -431,3 +439,13 @@ const App = (() => {
   window.addEventListener('DOMContentLoaded', init);
   return { toast, go };
 })();
+
+// ---------- аккаунт: избранное, настройки и сохранённые мемы в облаке (общий аккаунт моих сайтов) ----------
+if (window.MMAccount) MMAccount.setup({
+  app: 'memy',
+  title: 'Мое_мемы',
+  mount: '#account',
+  note: 'Избранное, базы и сохранённые мемы. На другом устройстве мем открывается уменьшенной копией, полная — через «Редактировать».',
+  ls: ['mm_favs', 'mm_settings'],
+  idb: [{ db: 'moe_memy', store: 'saved', maxBytes: 400000 }]
+});
